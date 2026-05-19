@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Stay Protected Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --cyan: #00f5ff;
+    --green: #00ff88;
+    --red: #ff3366;
+    --dark: #020b18;
+    --darker: #010810;
+    --panel: rgba(0,20,40,0.85);
+    --border: rgba(0,245,255,0.2);
+    --text: #c8e8f0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS ── */
+  #bg-canvas {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top:0; width:100%;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 18px 60px;
+    background: rgba(2,11,24,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight:700;
+    color: var(--cyan);
+    letter-spacing:3px;
+    text-transform:uppercase;
+  }
+  .logo span { color: var(--green); }
+
+  .nav-links {
+    display:flex;
+    gap:32px;
+    list-style:none;
+  }
+
+  .nav-links a {
+    color: var(--text);
+    text-decoration:none;
+    font-family:'Rajdhani', sans-serif;
+    font-size:0.95rem;
+    font-weight:600;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index:10;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:0 20px;
+  }
+
+  .hero-badge {
+    font-family:'Share Tech Mono', monospace;
+    font-size:0.75rem;
+    color: var(--green);
+    letter-spacing:4px;
+    text-transform:uppercase;
+    border:1px solid var(--green);
+    padding:6px 18px;
+    margin-bottom:28px;
+    animation: pulse-border 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 8px rgba(0,255,136,0.3); }
+    50% { box-shadow: 0 0 20px rgba(0,255,136,0.7); }
+  }
+
+  .hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight:700;
+    line-height:0.9;
+    text-transform:uppercase;
+    color:#fff;
+    margin-bottom:24px;
+  }
+
+  .hero-title .accent { 
+    color: var(--cyan);
+    text-shadow: 0 0 40px rgba(0,245,255,0.6);
+  }
+
+  .hero-sub {
+    font-size:1.1rem;
+    font-weight:300;
+    color: rgba(200,232,240,0.7);
+    max-width:560px;
+    line-height:1.7;
+    margin-bottom:48px;
+  }
+
+  .hero-buttons {
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .btn-primary {
+    padding:14px 36px;
+    background: linear-gradient(135deg, var(--cyan), #0088aa);
+    color: var(--darker);
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    border:none;
+    cursor:pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    text-decoration:none;
+    display:inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,245,255,0.4);
+  }
+
+  .btn-ghost {
+    padding:14px 36px;
+    background: transparent;
+    color: var(--cyan);
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    border:1px solid var(--cyan);
+    cursor:pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    text-decoration:none;
+    display:inline-block;
+  }
+
+  .btn-ghost:hover {
+    background: rgba(0,245,255,0.1);
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+  }
+
+  .hero-stats {
+    display:flex;
+    gap:60px;
+    margin-top:70px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .hero-stat { text-align:center; }
+  .hero-stat .num {
+    font-family:'Rajdhani',sans-serif;
+    font-size:2.4rem;
+    font-weight:700;
+    color: var(--cyan);
+    line-height:1;
+  }
+  .hero-stat .label {
+    font-size:0.75rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: rgba(200,232,240,0.5);
+    margin-top:4px;
+  }
+
+  /* ── SCAN LINE ── */
+  .scanline {
+    width:100%;
+    height:1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    margin:0;
+    position:relative;
+    z-index:10;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    text-align:center;
+    margin-bottom:64px;
+  }
+  .section-tag {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem;
+    color: var(--green);
+    letter-spacing:4px;
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .section-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:clamp(2rem, 4vw, 3rem);
+    font-weight:700;
+    text-transform:uppercase;
+    color:#fff;
+  }
+  .section-title .c { color:var(--cyan); }
+  .section-line {
+    width:60px; height:2px;
+    background: var(--cyan);
+    margin:16px auto 0;
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  /* ── THREATS ── */
+  #threats {
+    padding:100px 60px;
+    max-width:1300px;
+    margin:0 auto;
+  }
+
+  .threats-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap:24px;
+  }
+
+  .threat-card {
+    background: var(--panel);
+    border:1px solid var(--border);
+    padding:32px 28px;
+    position:relative;
+    overflow:hidden;
+    transition: all 0.3s;
+    cursor:default;
+  }
+  .threat-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:3px; height:100%;
+    background: var(--cyan);
+  }
+  .threat-card:hover {
+    border-color: rgba(0,245,255,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(0,245,255,0.1);
+  }
+  .threat-card:hover::before {
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  .threat-icon {
+    font-size:2rem;
+    margin-bottom:16px;
+    display:block;
+  }
+
+  .threat-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.2rem;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#fff;
+    margin-bottom:12px;
+  }
+
+  .threat-desc {
+    font-size:0.9rem;
+    line-height:1.7;
+    color: rgba(200,232,240,0.65);
+  }
+
+  /* ── STATS ── */
+  #stats {
+    padding:100px 60px;
+    background: rgba(0,10,20,0.5);
+  }
+
+  .stats-inner {
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .stats-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap:24px;
+    margin-top:0;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border:1px solid var(--border);
+    padding:40px 24px;
+    text-align:center;
+    transition: all 0.3s;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .stat-card::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .stat-num {
+    font-family:'Rajdhani',sans-serif;
+    font-size:2.8rem;
+    font-weight:700;
+    color: var(--cyan);
+    line-height:1;
+    text-shadow: 0 0 20px rgba(0,245,255,0.4);
+  }
+
+  .stat-label {
+    font-size:0.85rem;
+    color: rgba(200,232,240,0.6);
+    margin-top:10px;
+    line-height:1.5;
+    letter-spacing:0.5px;
+  }
+
+  /* ── HOW TO STAY SAFE ── */
+  #safe {
+    padding:100px 60px;
+    max-width:1300px;
+    margin:0 auto;
+  }
+
+  .safe-grid {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:40px;
+  }
+
+  @media(max-width:800px) {
+    .safe-grid { grid-template-columns:1fr; }
+    #threats { padding:80px 20px; }
+    #stats { padding:80px 20px; }
+    #safe { padding:80px 20px; }
+    nav { padding:16px 20px; }
+    .nav-links { gap:16px; }
+    #game-section { padding:80px 20px; }
+    #checklist { padding:80px 20px; }
+  }
+
+  .safe-category {
+    background: var(--panel);
+    border:1px solid var(--border);
+    padding:36px;
+    position:relative;
+  }
+
+  .safe-cat-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.15rem;
+    font-weight:700;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color: var(--cyan);
+    margin-bottom:24px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .safe-cat-title span.ico { font-size:1.4rem; }
+
+  .safe-list {
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .safe-list li {
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    font-size:0.92rem;
+    line-height:1.5;
+    color: rgba(200,232,240,0.8);
+  }
+
+  .safe-list li::before {
+    content:'▸';
+    color: var(--green);
+    flex-shrink:0;
+    margin-top:1px;
+  }
+
+  /* ── SPOT THE SCAM GAME ── */
+  #game-section {
+    padding:100px 60px;
+    background: rgba(0,10,20,0.5);
+  }
+
+  .game-inner {
+    max-width:1100px;
+    margin:0 auto;
+  }
+
+  #game-container {
+    background: var(--panel);
+    border:1px solid var(--border);
+    padding:40px;
+    position:relative;
+  }
+
+  .game-hud {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:32px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .hud-item {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.85rem;
+    color: var(--text);
+    letter-spacing:1px;
+  }
+
+  .hud-label { color: rgba(200,232,240,0.4); margin-right:6px; }
+  .hud-val { color: var(--cyan); }
+
+  #score-val { color: var(--green); }
+
+  .game-question {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.3rem;
+    font-weight:600;
+    color:#fff;
+    text-align:center;
+    margin-bottom:10px;
+    letter-spacing:1px;
+  }
+
+  .game-hint {
+    font-size:0.85rem;
+    color: rgba(200,232,240,0.4);
+    text-align:center;
+    margin-bottom:32px;
+    font-family:'Share Tech Mono',monospace;
+  }
+
+  .game-options {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:20px;
+  }
+
+  @media(max-width:700px) {
+    .game-options { grid-template-columns:1fr; }
+  }
+
+  .game-card {
+    background: rgba(0,15,30,0.9);
+    border:1px solid rgba(0,245,255,0.15);
+    padding:24px 20px;
+    cursor:pointer;
+    transition: all 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .game-card:hover {
+    border-color: rgba(0,245,255,0.5);
+    box-shadow: 0 0 20px rgba(0,245,255,0.15);
+  }
+
+  .game-card.selected-correct {
+    border-color: var(--green) !important;
+    background: rgba(0,255,136,0.08) !important;
+    box-shadow: 0 0 30px rgba(0,255,136,0.3) !important;
+  }
+
+  .game-card.selected-wrong {
+    border-color: var(--red) !important;
+    background: rgba(255,51,102,0.08) !important;
+    box-shadow: 0 0 30px rgba(255,51,102,0.3) !important;
+  }
+
+  .game-card.reveal-correct {
+    border-color: var(--green) !important;
+    background: rgba(0,255,136,0.05) !important;
+  }
+
+  .card-type {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color: var(--cyan);
+    margin-bottom:14px;
+    opacity:0.7;
+  }
+
+  .card-content {
+    font-size:0.88rem;
+    line-height:1.65;
+    color: rgba(200,232,240,0.85);
+  }
+
+  .card-content strong { color:#fff; }
+  .card-content .red { color: #ff8899; }
+
+  .card-number {
+    position:absolute;
+    top:12px; right:16px;
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.8rem;
+    font-weight:700;
+    color: rgba(0,245,255,0.1);
+  }
+
+  .game-feedback {
+    margin-top:28px;
+    padding:20px 24px;
+    border-left:3px solid var(--green);
+    background: rgba(0,255,136,0.05);
+    display:none;
+  }
+
+  .game-feedback.wrong {
+    border-left-color: var(--red);
+    background: rgba(255,51,102,0.05);
+  }
+
+  .feedback-title {
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+
+  .feedback-correct .feedback-title { color: var(--green); }
+  .feedback-wrong .feedback-title { color: var(--red); }
+
+  .feedback-text {
+    font-size:0.9rem;
+    line-height:1.6;
+    color: rgba(200,232,240,0.75);
+  }
+
+  .game-next {
+    display:none;
+    margin-top:24px;
+    text-align:center;
+  }
+
+  .progress-bar-wrap {
+    height:3px;
+    background: rgba(0,245,255,0.1);
+    margin-bottom:32px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .progress-bar-fill {
+    height:100%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* game over */
+  #game-over {
+    display:none;
+    text-align:center;
+    padding:40px 20px;
+  }
+  #game-over .go-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:2.5rem;
+    font-weight:700;
+    text-transform:uppercase;
+    color: var(--cyan);
+    margin-bottom:16px;
+  }
+  #game-over .go-score {
+    font-family:'Share Tech Mono',monospace;
+    font-size:1.1rem;
+    color: var(--green);
+    margin-bottom:30px;
+  }
+  #game-over .go-message {
+    font-size:1rem;
+    line-height:1.7;
+    color: rgba(200,232,240,0.7);
+    max-width:500px;
+    margin:0 auto 32px;
+  }
+
+  /* ── CHECKLIST ── */
+  #checklist {
+    padding:100px 60px;
+    max-width:1000px;
+    margin:0 auto;
+  }
+
+  .checklist-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  @media(max-width:700px) {
+    .checklist-grid { grid-template-columns:1fr; }
+  }
+
+  .check-item {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px 24px;
+    background: var(--panel);
+    border:1px solid var(--border);
+    cursor:pointer;
+    transition: all 0.2s;
+    user-select:none;
+  }
+
+  .check-item:hover { border-color: rgba(0,245,255,0.4); }
+
+  .check-item.done {
+    border-color: rgba(0,255,136,0.4);
+    background: rgba(0,255,136,0.05);
+  }
+
+  .check-box {
+    width:22px; height:22px;
+    border:2px solid var(--cyan);
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.85rem;
+    color: var(--green);
+    transition: all 0.2s;
+  }
+
+  .check-item.done .check-box {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.15);
+  }
+
+  .check-text {
+    font-size:0.9rem;
+    color: rgba(200,232,240,0.8);
+    line-height:1.4;
+  }
+
+  .check-priority {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.65rem;
+    padding:3px 8px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-left:auto;
+    flex-shrink:0;
+  }
+
+  .priority-critical { color: var(--red); border:1px solid var(--red); }
+  .priority-high { color: #ffaa44; border:1px solid #ffaa44; }
+  .priority-medium { color: var(--cyan); border:1px solid var(--cyan); }
+
+  /* ── FOOTER ── */
+  footer {
+    position:relative;
+    z-index:10;
+    text-align:center;
+    padding:60px 40px;
+    border-top:1px solid var(--border);
+    background: rgba(1,8,16,0.95);
+  }
+
+  .footer-logo {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.8rem;
+    font-weight:700;
+    color: var(--cyan);
+    letter-spacing:4px;
+    margin-bottom:12px;
+  }
+
+  .footer-text {
+    font-size:0.85rem;
+    color: rgba(200,232,240,0.35);
+    letter-spacing:1px;
+  }
+
+  /* ── GLOW DIVIDER ── */
+  .glow-divider {
+    height:1px;
+    background: linear-gradient(90deg, transparent 0%, var(--cyan) 50%, transparent 100%);
+    opacity:0.3;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity:0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity:1;
+    transform: translateY(0);
+  }
+
+  /* ── CURSOR GLOW ── */
+  .cursor-glow {
+    width:300px; height:300px;
+    position:fixed;
+    pointer-events:none;
+    z-index:1;
+    background: radial-gradient(circle, rgba(0,245,255,0.04) 0%, transparent 70%);
+    transform: translate(-50%,-50%);
+    transition: all 0.08s;
+  }
+
+  /* HEX GRID BG */
+  .hex-bg {
+    position:absolute;
+    inset:0;
+    opacity:0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cpolygon fill='none' stroke='%2300f5ff' stroke-width='1' points='30,2 58,16 58,36 30,50 2,36 2,16'/%3E%3C/svg%3E");
+    background-size:60px 52px;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursor-glow"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Cyber<span>Shield</span></div>
+  <ul class="nav-links">
+    <li><a href="#threats">Threats</a></li>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#safe">Stay Safe</a></li>
+    <li><a href="#game-section">Spot the Scam</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">⚡ Your Digital Defence Starts Here</div>
+  <h1 class="hero-title">
+    Stay<br><span class="accent">Protected</span><br>Online
+  </h1>
+  <p class="hero-sub">Cybercriminals are getting smarter. Learn the threats, master your defence, and take control of your digital life.</p>
+  <div class="hero-buttons">
+    <a href="#threats" class="btn-primary">Explore Threats</a>
+    <a href="#game-section" class="btn-ghost">Play Spot the Scam</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num">$9.5T</div>
+      <div class="label">Cybercrime cost annually</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">3.4B</div>
+      <div class="label">Phishing emails per day</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">11s</div>
+      <div class="label">Ransomware attack frequency</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">5.4B</div>
+      <div class="label">Internet users at risk</div>
+    </div>
+  </div>
+</section>
+
+<div class="scanline"></div>
+
+<!-- THREATS -->
+<section id="threats">
+  <div class="hex-bg"></div>
+  <div class="section-header reveal">
+    <div class="section-tag">// Section 01</div>
+    <h2 class="section-title">The <span class="c">Dangers</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="threats-grid">
+    <div class="threat-card reveal">
+      <span class="threat-icon">🎣</span>
+      <div class="threat-title">Phishing</div>
+      <div class="threat-desc">Fake emails and websites impersonating banks, schools, or popular services trick you into revealing passwords and personal information. The #1 attack vector worldwide.</div>
+    </div>
+    <div class="threat-card reveal">
+      <span class="threat-icon">🦠</span>
+      <div class="threat-title">Malware</div>
+      <div class="threat-desc">Viruses, trojans, spyware, and keyloggers silently infect your devices — stealing data, recording keystrokes, and granting hackers hidden control.</div>
+    </div>
+    <div class="threat-card reveal">
+      <span class="threat-icon">🔒</span>
+      <div class="threat-title">Ransomware</div>
+      <div class="threat-desc">Criminals encrypt all your files and demand cryptocurrency to restore access. Average ransom paid: $1.54M. Even hospitals and governments have been paralysed.</div>
+    </div>
+    <div class="threat-card reveal">
+      <span class="threat-icon">🧠</span>
+      <div class="threat-title">Social Engineering</div>
+      <div class="threat-desc">Attackers manipulate human psychology rather than hacking software — posing as IT support, government agents, or friends to extract confidential information.</div>
+    </div>
+    <div class="threat-card reveal">
+      <span class="threat-icon">💾</span>
+      <div class="threat-title">Data Breaches</div>
+      <div class="threat-desc">Hackers infiltrate company databases exposing millions of passwords, credit cards, and personal records. Your data gets sold on the dark web for as little as $5.</div>
+    </div>
+    <div class="threat-card reveal">
+      <span class="threat-icon">👤</span>
+      <div class="threat-title">Identity Theft</div>
+      <div class="threat-desc">Criminals steal your personal info to open credit cards, take out loans, and commit crimes in your name. 33 million Americans are victims every year.</div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// Section 02</div>
+      <h2 class="section-title">The <span class="c">Numbers</span></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-num">$9.5T</div>
+        <div class="stat-label">Global cybercrime cost per year — more than the GDP of every country except the US and China</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-num">3.4B</div>
+        <div class="stat-label">Phishing emails sent every single day around the world</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-num">Every 11s</div>
+        <div class="stat-label">A ransomware attack occurs somewhere in the world</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-num">700M</div>
+        <div class="stat-label">LinkedIn records exposed in a single 2021 data breach</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-num">33M</div>
+        <div class="stat-label">Americans are victims of identity theft each year</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-num">60%</div>
+        <div class="stat-label">Of small businesses close within 6 months of a ransomware attack</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- STAY SAFE -->
+<section id="safe">
+  <div class="section-header reveal">
+    <div class="section-tag">// Section 03</div>
+    <h2 class="section-title">How to <span class="c">Stay Safe</span></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="safe-grid">
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">🔑</span> Passwords & Authentication</div>
+      <ul class="safe-list">
+        <li>Use unique, 12+ character passwords for every account — never reuse passwords</li>
+        <li>Enable Two-Factor Authentication (2FA) on all important accounts immediately</li>
+        <li>Use a password manager like Bitwarden (free) to generate and store strong passwords</li>
+        <li>Never share passwords via email, text, or phone — no legitimate company will ask</li>
+      </ul>
+    </div>
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">🛡️</span> Devices & Software</div>
+      <ul class="safe-list">
+        <li>Install all pending updates for your phone, laptop, and apps — patches fix security holes</li>
+        <li>Install reputable antivirus software and keep it updated</li>
+        <li>Only download software from official websites or app stores</li>
+        <li>Never plug in unknown USB drives — they can contain malware</li>
+      </ul>
+    </div>
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">📡</span> Network & Browsing</div>
+      <ul class="safe-list">
+        <li>Use a VPN on public Wi-Fi — coffee shops and airports are prime attack zones</li>
+        <li>Look for HTTPS and the padlock icon before entering any personal information</li>
+        <li>Avoid clicking links in emails — go directly to websites by typing the URL</li>
+        <li>Log out of accounts on shared or public computers</li>
+      </ul>
+    </div>
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">📱</span> Social Media & Privacy</div>
+      <ul class="safe-list">
+        <li>Set all social media profiles to Private — limit who can see your information</li>
+        <li>Review and revoke unnecessary app permissions regularly</li>
+        <li>Never post travel plans, your address, or financial information publicly</li>
+        <li>Be skeptical of friend requests from people you don't know in real life</li>
+      </ul>
+    </div>
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">🎣</span> Spotting Phishing</div>
+      <ul class="safe-list">
+        <li>Check the sender's actual email address — not just the display name</li>
+        <li>Look for urgency, threats, or "too good to be true" offers — classic red flags</li>
+        <li>Hover over links before clicking to see the real destination URL</li>
+        <li>When in doubt, contact the company directly through their official website</li>
+      </ul>
+    </div>
+    <div class="safe-category reveal">
+      <div class="safe-cat-title"><span class="ico">🚨</span> If You Get Hacked</div>
+      <ul class="safe-list">
+        <li>Change all your passwords immediately, starting with email and banking</li>
+        <li>Enable 2FA on every account if you haven't already</li>
+        <li>Contact your bank right away if financial accounts are compromised</li>
+        <li>Report the incident to your local cybercrime reporting centre</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="scanline"></div>
+
+<!-- SPOT THE SCAM GAME -->
+<section id="game-section">
+  <div class="game-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// Interactive Game</div>
+      <h2 class="section-title">Spot the <span class="c">Scam</span></h2>
+      <div class="section-line"></div>
+      <p style="margin-top:16px; color:rgba(200,232,240,0.5); font-size:0.9rem;">Read the three scenarios below and identify which one is the scam.</p>
+    </div>
+
+    <div id="game-container" class="reveal">
+      <div class="game-hud">
+        <div class="hud-item"><span class="hud-label">ROUND</span> <span class="hud-val" id="round-val">1 / 5</span></div>
+        <div class="hud-item"><span class="hud-label">SCORE</span> <span id="score-val">0</span></div>
+        <div class="hud-item"><span class="hud-label">STATUS</span> <span class="hud-val" id="status-val">ACTIVE</span></div>
+      </div>
+
+      <div id="game-play">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+        </div>
+
+        <div class="game-question" id="game-question"></div>
+        <div class="game-hint" id="game-hint"></div>
+
+        <div class="game-options" id="game-options"></div>
+
+        <div class="game-feedback" id="game-feedback">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-text" id="feedback-text"></div>
+        </div>
+
+        <div class="game-next" id="game-next">
+          <button class="btn-primary" onclick="nextRound()">Next Round ▸</button>
+        </div>
+      </div>
+
+      <div id="game-over">
+        <div class="go-title">Mission Complete</div>
+        <div class="go-score" id="final-score-text"></div>
+        <div class="go-message" id="final-message"></div>
+        <button class="btn-primary" onclick="restartGame()">Play Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- CHECKLIST -->
+<section id="checklist">
+  <div class="section-header reveal">
+    <div class="section-tag">// Section 04</div>
+    <h2 class="section-title">Your Security <span class="c">Checklist</span></h2>
+    <div class="section-line"></div>
+    <p style="margin-top:14px; color:rgba(200,232,240,0.4); font-size:0.85rem; font-family:'Share Tech Mono',monospace;">Click each item to mark it complete</p>
+  </div>
+  <div class="checklist-grid">
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Set unique 12+ character passwords for email, banking, and social media</div>
+      <div class="check-priority priority-critical">CRITICAL</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Enable two-factor authentication on all important accounts</div>
+      <div class="check-priority priority-critical">CRITICAL</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Update your phone, laptop, and all apps — install pending updates now</div>
+      <div class="check-priority priority-high">HIGH</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Set all social media profiles to Private</div>
+      <div class="check-priority priority-high">HIGH</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Install a reputable VPN and use it on public Wi-Fi</div>
+      <div class="check-priority priority-high">HIGH</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Download a password manager (Bitwarden is free) and migrate your passwords</div>
+      <div class="check-priority priority-medium">MEDIUM</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Review which apps have access to your social media and revoke unnecessary ones</div>
+      <div class="check-priority priority-medium">MEDIUM</div>
+    </div>
+    <div class="check-item reveal" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text">Check if your email has been in a data breach at haveibeenpwned.com</div>
+      <div class="check-priority priority-medium">MEDIUM</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Cyber<span style="color:var(--green)">Shield</span></div>
+  <div class="footer-text">Protecting you in a digital world · For educational purposes · Stay safe, stay informed.</div>
+</footer>
+
+<script>
+// ── CURSOR GLOW ──
+const glow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', e => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+});
+
+// ── THREE.JS BACKGROUND ──
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.z = 30;
+
+  // Particle field
+  const geo = new THREE.BufferGeometry();
+  const count = 1200;
+  const pos = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  for(let i=0; i<count; i++){
+    pos[i*3]   = (Math.random()-0.5)*120;
+    pos[i*3+1] = (Math.random()-0.5)*80;
+    pos[i*3+2] = (Math.random()-0.5)*60;
+    sizes[i] = Math.random() * 2 + 0.5;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.PointsMaterial({
+    color: 0x00f5ff,
+    size: 0.15,
+    transparent: true,
+    opacity: 0.4,
+    sizeAttenuation: true
+  });
+  const particles = new THREE.Points(geo, mat);
+  scene.add(particles);
+
+  // Grid lines
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x00f5ff, opacity: 0.04, transparent:true });
+  for(let i=-10; i<=10; i+=2){
+    const hGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-60, i*3, -10), new THREE.Vector3(60, i*3, -10)
+    ]);
+    scene.add(new THREE.Line(hGeo, gridMat));
+    const vGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(i*6, -30, -10), new THREE.Vector3(i*6, 30, -10)
+    ]);
+    scene.add(new THREE.Line(vGeo, gridMat));
+  }
+
+  let mouseX=0, mouseY=0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX/window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY/window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    particles.rotation.y = t * 0.02;
+    particles.rotation.x = t * 0.01;
+    camera.position.x += (mouseX * 3 - camera.position.x) * 0.03;
+    camera.position.y += (-mouseY * 2 - camera.position.y) * 0.03;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'), i*60);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => obs.observe(el));
+
+// ── CHECKLIST ──
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  const box = el.querySelector('.check-box');
+  box.textContent = el.classList.contains('done') ? '✓' : '';
+}
+
+// ── SPOT THE SCAM GAME ──
+const rounds = [
+  {
+    question: "Which of these emails is a PHISHING SCAM?",
+    hint: "Look for urgency, suspicious links, and sender mismatches",
+    options: [
+      {
+        type: "Email — Netflix",
+        content: `<strong>From:</strong> support@netflix.com<br><strong>Subject:</strong> Your monthly statement is ready<br><br>Hi there, your November billing statement is now available. Log in to your account at netflix.com to view it. No action required unless you see unexpected charges.`,
+        isScam: false
+      },
+      {
+        type: "Email — Your Bank",
+        content: `<strong>From:</strong> <span class="red">security@royalbank-alert-verify.com</span><br><strong>Subject:</strong> ⚠️ URGENT: Your account will be SUSPENDED in 24 hours!<br><br>Your account has been flagged. <span class="red">Click HERE immediately</span> to verify your identity or your account will be permanently closed. Provide your card number and PIN to confirm.`,
+        isScam: true
+      },
+      {
+        type: "Email — School Board",
+        content: `<strong>From:</strong> noreply@torontodst.ca<br><strong>Subject:</strong> Reminder: Report cards available Dec 15<br><br>Dear students and parents, semester report cards will be available on the student portal starting December 15th. Log in with your existing school credentials at the portal link on our official website.`,
+        isScam: false
+      }
+    ],
+    correctIndex: 1,
+    explanation: "Option B is the phishing scam. Red flags: the sender domain is fake (royalbank-alert-verify.com), it creates fake urgency ('24 hours'), asks for your PIN (no real bank ever does this), and uses all-caps panic language."
+  },
+  {
+    question: "Which of these text messages is SMISHING (SMS phishing)?",
+    hint: "Check for suspicious links, requests for personal info, and urgency",
+    options: [
+      {
+        type: "Text Message — Canada Post",
+        content: `<strong>Canada Post:</strong> Your package #CP38291 is out for delivery today between 2–6pm. You can track it at canadapost.ca/track using your tracking number. No signature required.`,
+        isScam: false
+      },
+      {
+        type: "Text Message — CRA",
+        content: `<strong>CRA ALERT:</strong> <span class="red">You owe $2,847 in unpaid taxes. Police will be dispatched to your address if payment is not made TODAY via gift cards.</span> Call 1-800-FAKE-CRA immediately to avoid arrest.`,
+        isScam: true
+      },
+      {
+        type: "Text Message — Pharmacy",
+        content: `<strong>ShopRx Pharmacy:</strong> Hi, your prescription is ready for pickup at our 123 Main St location. We're open Mon–Sat 9am–6pm. Reply STOP to unsubscribe from notifications.`,
+        isScam: false
+      }
+    ],
+    correctIndex: 1,
+    explanation: "Option B is a classic CRA (tax agency) phone scam. Real government agencies never demand gift card payments, threaten immediate arrest via text, or use scare tactics. The CRA communicates primarily by mail for serious matters."
+  },
+  {
+    question: "Which of these login pages is FAKE?",
+    hint: "Examine the URL, branding, and what information is being requested",
+    options: [
+      {
+        type: "Website — Google Login",
+        content: `<strong>URL:</strong> accounts.google.com/signin<br><br>Clean Google logo, asks for email only on first screen, then password. Offers password recovery via phone or backup email. Standard Google 2FA prompt after login.`,
+        isScam: false
+      },
+      {
+        type: "Website — Instagram",
+        content: `<strong>URL:</strong> <span class="red">lnstagram-secure-login.net/verify</span><br><br>Looks like Instagram. Asks for <span class="red">username, password, full name, phone number, and credit card "for age verification."</span> Logo slightly blurry. URL uses lowercase 'L' instead of capital 'I' in Instagram.`,
+        isScam: true
+      },
+      {
+        type: "Website — Online Banking",
+        content: `<strong>URL:</strong> https://online.td.com/uapps/login<br><br>TD Bank logo and branding. Asks for username and password. Presents your pre-selected security image before password entry. Offers one-time code via phone for 2FA.`,
+        isScam: false
+      }
+    ],
+    correctIndex: 1,
+    explanation: "Option B is a fake phishing website. Red flags: the domain is 'lnstagram-secure-login.net' (not instagram.com), it uses a visual trick replacing 'I' with lowercase 'l', the logo is blurry, and it requests a credit card for 'age verification' — Instagram never does this."
+  },
+  {
+    question: "Which offer is a SOCIAL ENGINEERING scam?",
+    hint: "Think about who would contact you this way, and why",
+    options: [
+      {
+        type: "LinkedIn Message",
+        content: `Hi, I came across your profile and we're hiring junior developers at TechCorp. We'd love to schedule an informational interview. Here's our careers page: techcorp.com/careers. Would you be open to a 30-minute call this week?`,
+        isScam: false
+      },
+      {
+        type: "Phone Call",
+        content: `<span class="red">"This is Microsoft Support. We've detected a virus on your computer remotely. You need to give us remote access RIGHT NOW and pay $299 to remove it before your data is permanently destroyed."</span>`,
+        isScam: true
+      },
+      {
+        type: "Email — Your Boss",
+        content: `Hi, just a reminder that the Q3 budget presentation is due Friday. Please share the final draft with the finance team before you send it out. Let me know if you need any help with the numbers.`,
+        isScam: false
+      }
+    ],
+    correctIndex: 1,
+    explanation: "Option B is a classic Microsoft tech support scam. Microsoft never calls you unsolicited about viruses. This is vishing (voice phishing) — the caller creates panic, urgency, and requests remote access and payment. Hang up immediately on calls like this."
+  },
+  {
+    question: "Which situation describes a BAITING attack?",
+    hint: "Baiting exploits curiosity or greed to get you to take an action",
+    options: [
+      {
+        type: "Situation A",
+        content: `You receive an email from your school confirming your enrolment for next semester. It includes your student ID, course list, and links to the official student portal to review your schedule.`,
+        isScam: false
+      },
+      {
+        type: "Situation B",
+        content: `<span class="red">You find a USB drive in the school parking lot labelled "CONFIDENTIAL — Employee Salaries 2024." You plug it into your computer out of curiosity.</span> Your computer immediately begins running unknown software in the background.`,
+        isScam: true
+      },
+      {
+        type: "Situation C",
+        content: `A classmate shares a Google Drive link to collaborative notes for an upcoming exam. You click the link, sign in with your school Google account, and access the shared document normally.`,
+        isScam: false
+      }
+    ],
+    correctIndex: 1,
+    explanation: "Option B is a textbook baiting attack. Cybercriminals deliberately leave infected USB drives in public places with enticing labels. When victims plug them in out of curiosity, malware automatically installs. Never plug in a USB drive you didn't receive from a trusted source."
+  }
+];
+
+let currentRound = 0;
+let score = 0;
+let answered = false;
+
+function loadRound(index) {
+  answered = false;
+  const r = rounds[index];
+  document.getElementById('round-val').textContent = `${index+1} / ${rounds.length}`;
+  document.getElementById('status-val').textContent = 'ACTIVE';
+  document.getElementById('progress-bar').style.width = `${(index/rounds.length)*100}%`;
+  document.getElementById('game-question').textContent = r.question;
+  document.getElementById('game-hint').textContent = `> ${r.hint}`;
+
+  const optionsEl = document.getElementById('game-options');
+  optionsEl.innerHTML = '';
+  r.options.forEach((opt, i) => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div class="card-number">${String.fromCharCode(65+i)}</div>
+      <div class="card-type">${opt.type}</div>
+      <div class="card-content">${opt.content}</div>
+    `;
+    card.addEventListener('click', () => selectAnswer(i));
+    optionsEl.appendChild(card);
+  });
+
+  document.getElementById('game-feedback').style.display = 'none';
+  document.getElementById('game-next').style.display = 'none';
+}
+
+function selectAnswer(chosen) {
+  if(answered) return;
+  answered = true;
+  const r = rounds[currentRound];
+  const cards = document.querySelectorAll('.game-card');
+  const fb = document.getElementById('game-feedback');
+  const fbTitle = document.getElementById('feedback-title');
+  const fbText = document.getElementById('feedback-text');
+
+  cards.forEach((c, i) => {
+    if(i === r.correctIndex) c.classList.add('reveal-correct');
+  });
+
+  if(chosen === r.correctIndex) {
+    score++;
+    document.getElementById('score-val').textContent = score;
+    cards[chosen].classList.add('selected-correct');
+    fb.className = 'game-feedback feedback-correct';
+    fbTitle.textContent = '✓ Correct! You spotted the scam.';
+    document.getElementById('status-val').textContent = 'SCAM IDENTIFIED';
+  } else {
+    cards[chosen].classList.add('selected-wrong');
+    fb.className = 'game-feedback feedback-wrong';
+    fbTitle.textContent = '✗ Not quite — that one was safe.';
+    document.getElementById('status-val').textContent = 'SCAM MISSED';
+  }
+
+  fb.style.display = 'block';
+  fbText.textContent = r.explanation;
+  document.getElementById('game-next').style.display = 'block';
+}
+
+function nextRound() {
+  currentRound++;
+  if(currentRound >= rounds.length) {
+    showGameOver();
+  } else {
+    loadRound(currentRound);
+  }
+}
+
+function showGameOver() {
+  document.getElementById('game-play').style.display = 'none';
+  document.getElementById('game-over').style.display = 'block';
+  document.getElementById('progress-bar').style.width = '100%';
+
+  const pct = Math.round((score/rounds.length)*100);
+  document.getElementById('final-score-text').textContent = `You scored ${score} out of ${rounds.length} (${pct}%)`;
+
+  let msg = '';
+  if(score === rounds.length) {
+    msg = "Outstanding! You identified every scam correctly. You have excellent cybersecurity awareness. Share this with friends and family to help keep them safe too.";
+  } else if(score >= 3) {
+    msg = "Good job! You caught most of the scams. Review the ones you missed — understanding the red flags is key to staying protected. Practice makes perfect.";
+  } else {
+    msg = "Cybercriminals are clever — but so can you be. Review the threats section and play again. Knowing what to look for is your best defence against scams.";
+  }
+  document.getElementById('final-message').textContent = msg;
+}
+
+function restartGame() {
+  currentRound = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('score-val').textContent = '0';
+  document.getElementById('game-play').style.display = 'block';
+  document.getElementById('game-over').style.display = 'none';
+  loadRound(0);
+}
+
+// Init game
+loadRound(0);
+</script>
+</body>
+</html>
